@@ -1,24 +1,36 @@
-#! /bin/bash
+#!/usr/bin/env bash
+# Usage: ./install.sh [--profile base|personal]
+# Detects macOS or Linux, installs packages, then merges config into ~ .
+set -euo pipefail
+source "$(dirname "$0")/scripts/lib.sh"
 
-set -e
-
-sudo apt-get install -y ripgrep neovim
-
-dotfiles=(.gemrc .vimrc .bashrc .bash_profile .git-completion.bash .git-prompt.sh .gitignore_global)
-
-for file in "${dotfiles[@]}"
-do
-  echo "▶︎ Linking ${file}"
-  rm -f ~/$file
-  ln -s ~/dotfiles/files/$file ~/$file
+PROFILE=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --profile) PROFILE="${2:-}"; shift 2 ;;
+    *) echo "Unknown option: $1"; exit 1 ;;
+  esac
 done
+if [[ -z "$PROFILE" ]]; then
+  read -rp "Profile (base/personal): " PROFILE
+fi
+[[ "$PROFILE" == base || "$PROFILE" == personal ]] || { echo "Profile must be base or personal"; exit 1; }
+export PROFILE
 
-curl -fLo ~/.vim/autoload/plug.vim --create-dirs \
-    https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+case "$(uname -s)" in
+  Darwin) source "$DOTFILES_DIR/scripts/macos.sh" ;;
+  Linux)  source "$DOTFILES_DIR/scripts/linux.sh" ;;
+  *) echo "Unsupported OS"; exit 1 ;;
+esac
 
-mkdir ~/.config/nvim
-touch ~/.config/nvim/init.vim
+# Config merge, same on both systems
+merge_block ~/.gemrc            "$DOTFILES_DIR/files/gemrc"
+merge_block ~/.gitignore_global "$DOTFILES_DIR/files/gitignore_global"
+merge_block ~/.vimrc            "$DOTFILES_DIR/files/vimrc" '"'
+merge_block ~/.bashrc           "$DOTFILES_DIR/files/bashrc"
+merge_block ~/.bash_profile     "$DOTFILES_DIR/files/bash_profile"
+merge_block ~/.profile          "$DOTFILES_DIR/files/profile"
+merge_block ~/.zshrc            "$DOTFILES_DIR/files/zshrc"
+merge_block ~/.gitconfig        "$DOTFILES_DIR/files/gitconfig"
 
-echo "set runtimepath^=~/.vim runtimepath+=~/.vim/after
-let &packpath = &runtimepath
-source ~/.vimrc" >> ~/.config/nvim/init.vim
+log "Done. Open a new shell."
