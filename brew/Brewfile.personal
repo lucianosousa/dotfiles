@@ -1,0 +1,20 @@
+# Personal extras. Installed after Brewfile.base.
+# mas needs a signed-in App Store. Sign in first.
+brew "aria2"
+brew "espeak-ng"
+brew "exiftool"
+brew "ffmpeg"
+brew "llama.cpp"
+brew "opencode"
+brew "pdftk-java"
+cask "bitwarden"
+cask "libreoffice"
+cask "opencode-desktop"
+mas "Alfred", id: 405843582
+mas "Keynote", id: 409183694
+mas "Kindle", id: 405399194
+mas "Microsoft To Do", id: 1274495053
+mas "Monosnap", id: 540348655
+mas "Telegram", id: 747648890
+mas "WhatsApp", id: 1147396723
+mas "WireGuard", id: 1451685025
