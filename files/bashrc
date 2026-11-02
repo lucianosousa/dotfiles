@@ -1,0 +1,2 @@
+source "__DOTFILES_DIR__/files/git-prompt.sh"
+source "__DOTFILES_DIR__/files/git-completion.bash"

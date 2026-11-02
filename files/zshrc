@@ -1,0 +1,19 @@
+# Shared config. oh-my-zsh itself stays outside this block.
+export DOTFILES_PROFILE=__PROFILE__
+
+command -v mise >/dev/null && eval "$(mise activate zsh)"
+export PATH="$HOME/.local/bin:$PATH"
+alias be='bundle exec'
+
+# pnpm
+if [[ "$(uname -s)" == Darwin ]]; then
+  export PNPM_HOME="$HOME/Library/pnpm"
+else
+  export PNPM_HOME="$HOME/.local/share/pnpm"
+fi
+case ":$PATH:" in
+  *":$PNPM_HOME:"*) ;;
+  *) export PATH="$PNPM_HOME:$PATH" ;;
+esac
+
+[[ -r ~/.zshrc.local ]] && source ~/.zshrc.local

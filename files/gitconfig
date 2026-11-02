@@ -4,6 +4,3 @@
 [diff]
   algorithm = patience
   noprefix = true
-[user]
-  name =
-  email =
